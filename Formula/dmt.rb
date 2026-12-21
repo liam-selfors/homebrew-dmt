@@ -3,9 +3,9 @@
 #   brew install liam-selfors/dmt/dmt
 #
 # It installs the downloaded biform-dmt sdist, whose checksum is pinned
-# below, and its pinned dependencies from PyPI into a private virtual
-# environment. .github/workflows/follow-pypi.yml moves `url` and `sha256`
-# to each new PyPI release.
+# below, its pinned dependencies and the PostgreSQL driver from PyPI into a
+# private virtual environment. .github/workflows/follow-pypi.yml moves `url`
+# and `sha256` to each new PyPI release.
 class Dmt < Formula
   desc "Data model as code: compile, plan and deploy warehouse schemas"
   homepage "https://github.com/liam-selfors/dmt"
@@ -19,7 +19,9 @@ class Dmt < Formula
   def install
     python = formula_opt_bin("python@3.14")/"python3.14"
     system python, "-m", "venv", libexec
-    system libexec/"bin/pip", "install", "--no-cache-dir", buildpath
+    # The PostgreSQL driver is the `postgres` extra since 0.1.0a3. Earlier
+    # releases always install it, and pip only warns about the unknown extra.
+    system libexec/"bin/pip", "install", "--no-cache-dir", "#{buildpath}[postgres]"
     # psycopg[binary] bundles dylibs with too little header room for Homebrew
     # to relocate them, so drop the binary build. psycopg's pure-Python build
     # then finds Homebrew's libpq through pg_config, which the wrapper puts
