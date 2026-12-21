@@ -1,0 +1,57 @@
+# Keeps the dmt formula on the newest biform-dmt release on PyPI.
+# Every three hours (and on demand) it reads PyPI on Linux; only when a newer
+# sdist is there does it point `url` and `sha256` at it, check the formula
+# installs and passes its test on macOS, and commit the change to main.
+name: Follow PyPI releases
+
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: follow-pypi
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is there a newer sdist?
+        id: bump
+        run: |
+          python3 -m pip install --quiet --break-system-packages packaging
+          version="$(python3 tools/bump_formula.py dmt)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  bump:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the formula at the newest sdist
+        run: |
+          python3 -m pip install --quiet --break-system-packages packaging
+          python3 tools/bump_formula.py dmt
+      - name: Install and test the formula
+        run: |
+          brew tap-new --no-git local/dmt-ci
+          cp Formula/dmt.rb "$(brew --repository)/Library/Taps/local/homebrew-dmt-ci/Formula/"
+          brew install --build-from-source local/dmt-ci/dmt
+          brew test local/dmt-ci/dmt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "dmt ${{ needs.check.outputs.version }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
