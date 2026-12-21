@@ -1,0 +1,23 @@
+# Installs the formula from source on macOS and runs its test, on every
+# pull request that changes a formula (and on demand).
+name: Test formulas
+
+on:
+  pull_request:
+    paths: ["Formula/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and test
+        run: |
+          brew tap-new --no-git local/dmt-ci
+          cp Formula/dmt.rb "$(brew --repository)/Library/Taps/local/homebrew-dmt-ci/Formula/"
+          brew install --build-from-source local/dmt-ci/dmt
+          brew test local/dmt-ci/dmt
