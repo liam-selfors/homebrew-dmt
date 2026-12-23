@@ -6,7 +6,7 @@ Homebrew tap for [dmt](https://github.com/liam-selfors/dmt), the data model as c
 brew install liam-selfors/dmt/dmt
 ```
 
-The formula installs the release's sdist from PyPI (`biform-dmt`), checked against its pinned `sha256`, with its pinned dependencies, into a private virtual environment. DuckDB works out of the box, and PostgreSQL targets use Homebrew's `libpq`, which the formula depends on.
+The formula installs the release's sdist from PyPI (`biform-dmt`), checked against its pinned `sha256`, with its pinned dependencies and the `postgres` extra, into a private virtual environment. DuckDB works out of the box, and PostgreSQL targets use Homebrew's `libpq`, which the formula depends on.
 
 Cloud warehouse drivers are optional extras; install one the same way, for example `"$(brew --prefix dmt)/libexec/bin/pip" install 'biform-dmt[snowflake]'`.
 
