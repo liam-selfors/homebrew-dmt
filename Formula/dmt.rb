@@ -9,8 +9,8 @@
 class Dmt < Formula
   desc "Data model as code: compile, plan and deploy warehouse schemas"
   homepage "https://github.com/liam-selfors/dmt"
-  url "https://files.pythonhosted.org/packages/d1/62/cfdeb2ce1f93009fe37e38b2144478a30900e84ab8ac4266616717f1dff7/biform_dmt-0.1.0a10.tar.gz"
-  sha256 "446c853fbe0fa4b3e79fad207288a5e0ff9c69a3f2736a81b73802edd7072f3e"
+  url "https://files.pythonhosted.org/packages/9e/1c/bf3b5bbac4f3d2ca443a393c3215fb6c3025a66bd268517bd2a463222f64/biform_dmt-0.1.0a11.tar.gz"
+  sha256 "33024f03840c7b10d9063a6bdde079293ed92fcaa1bafd178b3d317ee1422863"
   license "Apache-2.0"
 
   depends_on "libpq"
